@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Sueldo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            background: #fff;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e9ecef;
+            border-left: 5px solid #0056b3;
+            border-radius: 4px;
+        }
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1c7430;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculá tu Sueldo</h2>
+    
+    <!-- Categoría -->
+    <div class="form-group">
+        <label for="categoria">Categoría del Cargo:</label>
+        <select id="categoria" onchange="calcularSueldo()">
+            <option value="1">Categoría 1 (Mayor Responsabilidad)</option>
+            <option value="2">Categoría 2</option>
+            <option value="3">Categoría 3</option>
+            <option value="4">Categoría 4</option>
+            <option value="5">Categoría 5</option>
+            <option value="6">Categoría 6</option>
+            <option value="7" selected>Categoría 7 (Base)</option>
+        </select>
+    </div>
+
+    <!-- Antigüedad -->
+    <div class="form-group">
+        <label for="antiguedad">Antigüedad (Años):</label>
+        <input type="number" id="antiguedad" min="0" max="50" value="0" oninput="calcularSueldo()">
+    </div>
+
+    <!-- Título -->
+    <div class="form-group">
+        <label for="titulo">Adicional por Título:</label>
+        <select id="titulo" onchange="calcularSueldo()">
+            <option value="0">Sin Adicional / Secundario</option>
+            <option value="0.175">Tecnicatura Universitaria (17.5%)</option>
+            <option value="0.25">Título de Grado / Licenciatura (25%)</option>
+            <option value="0.30">Posgrado / Maestría / Doctorado (30%)</option>
+        </select>
+    </div>
+
+    <!-- Resultados en Tiempo Real -->
+    <div class="result-box">
+        <div class="result-line">
+            <span>Sueldo Básico:</span>
+            <span id="resBasico">$ 0.00</span>
+        </div>
+        <div class="result-line">
+            <span>Adicional Antigüedad:</span>
+            <span id="resAntiguedad">$ 0.00</span>
+        </div>
+        <div class="result-line">
+            <span>Adicional Título:</span>
+            <span id="resTitulo">$ 0.00</span>
+        </div>
+        <div class="result-line total">
+            <span>Sueldo Bruto Estimado:</span>
+            <span id="resTotal">$ 0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablas de Sueldos Básicos (Debes actualizar estos valores según la paritaria FATUN vigente)
+    const basicosPorCategoria = {
+        "1": 900000,
+        "2": 780000,
+        "3": 670000,
+        "4": 580000,
+        "5": 500000,
+        "6": 430000,
+        "7": 370000
+    };
+
+    // Porcentaje de antigüedad por año (Ej: según el CCT 366/06 suele ser el 2% por año)
+    const PORCENTAJE_ANTIGUEDAD = 0.02; 
+
+    function calcularSueldo() {
+        // 1. Obtener los valores ingresados por el usuario
+        const cat = document.getElementById("categoria").value;
+        const anosAntiguedad = parseInt(document.getElementById("antiguedad").value) || 0;
+        const porcentajeTitulo = parseFloat(document.getElementById("titulo").value);
+
+        // 2. Realizar la lógica matemática del Convenio Colectivo
+        const sueldoBasico = basicosPorCategoria[cat];
+        const adicionalAntiguedad = sueldoBasico * PORCENTAJE_ANTIGUEDAD * anosAntiguedad;
+        const adicionalTitulo = sueldoBasico * porcentajeTitulo;
+        
+        const sueldoBruto = sueldoBasico + adicionalAntiguedad + adicionalTitulo;
+
+        // 3. Imprimir los resultados formateados en la pantalla
+        document.getElementById("resBasico").innerText = formatMoneda(sueldoBasico);
+        document.getElementById("resAntiguedad").innerText = formatMoneda(adicionalAntiguedad);
+        document.getElementById("resTitulo").innerText = formatMoneda(adicionalTitulo);
+        document.getElementById("resTotal").innerText = formatMoneda(sueldoBruto);
+    }
+
+    // Función auxiliar para dar formato de dinero ($)
+    function formatMoneda(valor) {
+        return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(valor);
+    }
+
+    // Ejecución inicial al cargar la página
+    window.onload = calcularSueldo;
+</script>
+
+</body>
+</html>
